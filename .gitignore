@@ -1,0 +1,22 @@
+# dependencies and build output
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets: never commit these (use Render / shell environment variables instead)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs, OS and editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea
+.vscode
+coverage

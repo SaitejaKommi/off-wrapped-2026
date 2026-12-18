@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: off-wrapped
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: GITHUB_TOKEN
+        sync: false # fine-grained token, public repositories read-only, no extra permissions
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false # your Render URL, e.g. https://off-wrapped.onrender.com

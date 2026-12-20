@@ -42,18 +42,18 @@ export function team(): TeamData {
   };
 }
 
-/** Rank a person by merged PRs in the main projects, against the team snapshot. */
-export function rankFor(login: string, mainOpened: number, mainMerged: number) {
-  if (mainMerged <= 0) return null;
+/** Rank a person by merged PRs across the org, against the team snapshot. */
+export function rankFor(login: string, opened: number, merged: number) {
+  if (merged <= 0) return null;
   const others = built.ranked.filter((p) => p.login.toLowerCase() !== login.toLowerCase());
-  const ahead = others.filter((p) => p.merged > mainMerged || (p.merged === mainMerged && p.opened > mainOpened)).length;
+  const ahead = others.filter((p) => p.merged > merged || (p.merged === merged && p.opened > opened)).length;
   const total = others.length + 1;
   const rank = ahead + 1;
-  const teamMerged = others.reduce((s, p) => s + p.merged, 0) + mainMerged;
+  const teamMerged = others.reduce((s, p) => s + p.merged, 0) + merged;
   return {
     rank,
     total,
     topPercent: Math.max(1, Math.ceil((rank / total) * 100)),
-    shareOfMerged: teamMerged ? Math.round((mainMerged / teamMerged) * 1000) / 10 : 0,
+    shareOfMerged: teamMerged ? Math.round((merged / teamMerged) * 1000) / 10 : 0,
   };
 }

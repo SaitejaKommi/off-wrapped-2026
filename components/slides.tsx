@@ -116,7 +116,7 @@ export function teamSlides(t: TeamData): SlideDef[] {
         <Shell tag="By the numbers">
           <Stat value={t.opened} label="pull requests opened" i={0} />
           <Stat value={t.merged} label="pull requests merged" color="var(--green)" i={2} />
-          <Stat value={t.contributors} label="contributors across our main projects" color="var(--dorange)" i={4} />
+          <Stat value={t.contributors} label="contributors across our projects" color="var(--dorange)" i={4} />
         </Shell>
       ),
     },
@@ -240,15 +240,15 @@ export function userSlides(u: UserWrapped): SlideDef[] {
       key: 'u5', theme: 'dark', confetti: true,
       node: u.rank ? (
         <Shell tag="Your standing">
-          <p className="lead rise">By merged pull requests in our main projects, you are in the</p>
+          <p className="lead rise">By merged pull requests across Open Food Facts, you are in the</p>
           <h2 className="hero big"><Words text={`top ${u.rank.topPercent}%`} from={2} /></h2>
           <p className="lead rise" style={delay(3)}>of {nf(u.rank.total)} contributors, ranked #{nf(u.rank.rank)}.</p>
-          <p className="hint rise" style={delay(5)}>You wrote {u.rank.shareOfMerged}% of all merged pull requests in those projects.</p>
+          <p className="hint rise" style={delay(5)}>You wrote {u.rank.shareOfMerged}% of all merged pull requests this year.</p>
         </Shell>
       ) : (
         <Shell tag="Your standing">
           <h2 className="hero small"><Words text="Thank you" /></h2>
-          <p className="lead rise" style={delay(2)}>Your pull requests landed outside our main projects, and every one of them counts.</p>
+          <p className="lead rise" style={delay(2)}>Your pull requests are not merged yet, but every one of them counts.</p>
         </Shell>
       ),
     },

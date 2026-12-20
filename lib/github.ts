@@ -61,7 +61,7 @@ export async function getUserWrapped(login: string): Promise<UserWrapped | null>
   if (items.length) {
     const perRepo = new Map<string, { opened: number; merged: number }>();
     const months = Array.from({ length: 12 }, () => 0);
-    let merged = 0, mainOpened = 0, mainMerged = 0;
+    let merged = 0;
     let firstPR = items[0].created_at;
     for (const it of items) {
       const repo = it.repository_url.split('/').pop() as string;
@@ -71,7 +71,6 @@ export async function getUserWrapped(login: string): Promise<UserWrapped | null>
       if (isMerged) { r.merged++; merged++; }
       perRepo.set(repo, r);
       months[Number(it.created_at.slice(5, 7)) - 1]++;
-      if (repo in REPO_LABELS) { mainOpened++; if (isMerged) mainMerged++; }
       if (it.created_at < firstPR) firstPR = it.created_at;
     }
     const canonical = items[0].user?.login ?? login;
@@ -82,12 +81,12 @@ export async function getUserWrapped(login: string): Promise<UserWrapped | null>
       merged,
       mergeRate: Math.round((merged / items.length) * 100),
       repos: [...perRepo.entries()]
-        .map(([repo, r]) => ({ repo, label: REPO_LABELS[repo] ?? repo, main: repo in REPO_LABELS, ...r }))
+        .map(([repo, r]) => ({ repo, label: REPO_LABELS[repo] ?? repo, ...r }))
         .sort((a, b) => b.merged - a.merged || b.opened - a.opened),
       months,
       busiest: months.indexOf(Math.max(...months)),
       firstPR,
-      rank: rankFor(canonical, mainOpened, mainMerged),
+      rank: rankFor(canonical, items.length, merged),
     };
   }
   if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value as string); // evict oldest

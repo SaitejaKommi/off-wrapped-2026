@@ -19,7 +19,7 @@ export type UserWrapped = {
   opened: number;
   merged: number;
   mergeRate: number;
-  repos: { repo: string; label: string; opened: number; merged: number; main: boolean }[];
+  repos: { repo: string; label: string; opened: number; merged: number }[];
   months: number[];
   busiest: number;
   firstPR: string; // ISO timestamp

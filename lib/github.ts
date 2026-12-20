@@ -1,4 +1,4 @@
-import { ORG, REPO_LABELS, YEAR } from './constants';
+import { ORG, REPO_LABELS, YEAR, projectOf } from './constants';
 import { rankFor } from './stats';
 import type { UserWrapped } from './types';
 
@@ -64,7 +64,7 @@ export async function getUserWrapped(login: string): Promise<UserWrapped | null>
     let merged = 0;
     let firstPR = items[0].created_at;
     for (const it of items) {
-      const repo = it.repository_url.split('/').pop() as string;
+      const repo = projectOf(it.repository_url.split('/').pop() as string);
       const r = perRepo.get(repo) ?? { opened: 0, merged: 0 };
       const isMerged = Boolean(it.pull_request?.merged_at);
       r.opened++;

@@ -17,7 +17,7 @@ export default function TeamPage() {
   return (
     <>
       <TeamStory data={t} />
-      <p className="note center">Team numbers cover the main projects (pull requests opened in {YEAR}), as of {t.generatedAt}. Bots are excluded.</p>
+      <p className="note center">Team numbers cover every Open Food Facts repository (pull requests opened in {YEAR}), as of {t.generatedAt}. Bots are excluded.</p>
     </>
   );
 }

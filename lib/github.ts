@@ -48,12 +48,14 @@ export async function getUserWrapped(login: string): Promise<UserWrapped | null>
   if (hit && Date.now() - hit.at < TTL) return hit.value;
 
   const q = `author:${login} org:${ORG} is:pr created:${YEAR}-01-01..${YEAR}-12-31`;
-  const items: SearchItem[] = [];
+  const found: SearchItem[] = [];
   for (let page = 1; page <= 10; page++) {
     const { total, items: batch } = await searchPage(q, page);
-    items.push(...batch);
-    if (batch.length < 100 || items.length >= total) break;
+    found.push(...batch);
+    if (batch.length < 100 || found.length >= total) break;
   }
+  // `author:` also matches PRs opened by the Copilot agent on the person's behalf: keep only their own PRs.
+  const items = found.filter((it) => it.user?.login.toLowerCase() === login.toLowerCase());
 
   let value: UserWrapped | null = null;
   if (items.length) {

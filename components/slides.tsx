@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { SlideDef } from './Story';
 import Words from './Words';
 import { MONTHS, MONTHS_FULL, YEAR } from '../lib/constants';
-import type { TeamData, UserWrapped } from '../lib/types';
+import type { RepoSummary, TeamData, UserWrapped } from '../lib/types';
 
 const nf = (n: number) => n.toLocaleString('en-US');
 const delay = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -78,8 +78,27 @@ function Months({ months, busiest }: { months: number[]; busiest: number }) {
   );
 }
 
+// The "by project" slide fits 9 rows: the top projects, then one row for all the others.
+const TOP_REPOS = 8;
+
+function repoRows(repos: RepoSummary[]) {
+  if (repos.length <= TOP_REPOS + 1) return repos;
+  const rest = repos.slice(TOP_REPOS);
+  return [
+    ...repos.slice(0, TOP_REPOS),
+    {
+      repo: '_others',
+      label: `${rest.length} other projects`,
+      opened: rest.reduce((s, r) => s + r.opened, 0),
+      merged: rest.reduce((s, r) => s + r.merged, 0),
+      contributors: 0,
+    },
+  ];
+}
+
 export function teamSlides(t: TeamData): SlideDef[] {
-  const maxRepo = Math.max(...t.repos.map((r) => r.opened), 1);
+  const rows = repoRows(t.repos);
+  const maxRepo = Math.max(...rows.map((r) => r.opened), 1);
   return [
     {
       key: 't1', theme: 'dark',
@@ -124,7 +143,7 @@ export function teamSlides(t: TeamData): SlideDef[] {
       node: (
         <Shell tag="Where the work happened">
           <h3 className="h rise">Pull requests by project</h3>
-          {t.repos.map((r, k) => (
+          {rows.map((r, k) => (
             <BarRow key={r.repo} label={r.label} sub={`${nf(r.opened)} opened · ${nf(r.merged)} merged`} pct={(r.opened / maxRepo) * 100} i={k + 1} />
           ))}
         </Shell>

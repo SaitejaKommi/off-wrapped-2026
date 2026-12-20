@@ -9,7 +9,6 @@ export const REPO_LABELS: Record<string, string> = {
   'openfoodfacts-explorer': 'Explorer',
   'smooth-app': 'Smoothie app',
   'open-prices': 'Open Prices',
-  'open-prices-frontend': 'Open Prices frontend',
   'search-a-licious': 'Search-a-licious',
   'openfoodfacts-js': 'JS SDK',
   robotoff: 'Robotoff',
@@ -23,9 +22,19 @@ export const REPO_LABELS: Record<string, string> = {
   'openfoodfacts-query': 'Query',
   'openfoodfacts-exports': 'Exports',
   nutripatrol: 'Nutripatrol',
-  'nutripatrol-frontend': 'Nutripatrol frontend',
   'taxonomy-editor': 'Taxonomy editor',
   folksonomy_api: 'Folksonomy',
 };
+
+// Repos shown together as one project, under the first repo's label. Other repos are a project of their own.
+const PROJECTS: string[][] = [
+  ['open-prices', 'open-prices-frontend'],
+  ['nutripatrol', 'nutripatrol-frontend'],
+  ['smooth-app', 'smooth-app_assets', 'smooth-app_fastlane-descriptions', 'smooth_app_plugins_fork'],
+  ['folksonomy_api', 'folksonomy_engine', 'folksonomy_mobile_experiment'],
+  ['recipe-estimator', 'recipe-estimator-metrics'],
+];
+const PROJECT_OF: Record<string, string> = Object.fromEntries(PROJECTS.flatMap((repos) => repos.map((r) => [r, repos[0]])));
+export const projectOf = (repo: string) => PROJECT_OF[repo] ?? repo;
 
 export const isBot = (login: string) => /bot$/i.test(login) || /\[bot\]/i.test(login);

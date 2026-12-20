@@ -10,7 +10,7 @@ An in-browser "story" (no images): a team Wrapped and a personal Wrapped for any
 
 ## How the numbers work
 
-- **Team slides**: pull requests opened in 2026 across every repo of the `openfoodfacts` org (forks excluded). Bots are excluded. The "by project" slide shows the top 8 projects and groups the rest. They come from `data/stats.json`, which `npm run build` refreshes from GitHub when `GITHUB_TOKEN` is set (and otherwise keeps the committed snapshot).
+- **Team slides**: pull requests opened in 2026 across every repo of the `openfoodfacts` org (forks excluded). Bots are excluded. The "by project" slide shows the top 8 projects and groups the rest. Some repos are shown together as one project (e.g. open-prices + open-prices-frontend), see `PROJECTS` in `lib/constants.ts`. They come from `data/stats.json`, which `npm run build` refreshes from GitHub when `GITHUB_TOKEN` is set (and otherwise keeps the committed snapshot).
 - **Personal slides**: all of the person's pull requests in the whole `openfoodfacts` org (any repo), through one GitHub search query, cached in memory for 30 minutes. "Your standing" ranks merged PRs against the team snapshot.
 - Reviews and issues are not counted.
 

@@ -1,5 +1,5 @@
 import raw from '../data/stats.json';
-import { REPO_LABELS, YEAR, isBot } from './constants';
+import { REPO_LABELS, YEAR, isBot, projectOf } from './constants';
 import type { Person, RepoSummary, TeamData } from './types';
 
 // Team numbers come from data/stats.json, written by scripts/fetch-stats.mjs (runs before every build).
@@ -8,19 +8,23 @@ const data = raw as unknown as { generatedAt: string; year: number; repos: Recor
 
 function build() {
   const people: Record<string, Person> = {};
-  const repos: RepoSummary[] = [];
+  const projects = new Map<string, { opened: number; merged: number; logins: Set<string> }>();
   const months = Array.from({ length: 12 }, () => 0);
   for (const [repo, r] of Object.entries(data.repos)) {
-    let opened = 0, merged = 0, contributors = 0;
+    const project = projectOf(repo);
+    const pr = projects.get(project) ?? { opened: 0, merged: 0, logins: new Set<string>() };
     for (const [login, [o, m]] of Object.entries(r.users)) {
       if (isBot(login)) continue;
-      opened += o; merged += m; contributors++;
+      pr.opened += o; pr.merged += m; pr.logins.add(login); // someone on several repos of a project counts once
       const p = (people[login] ||= { login, opened: 0, merged: 0 });
       p.opened += o; p.merged += m;
     }
-    repos.push({ repo, label: REPO_LABELS[repo] ?? repo, opened, merged, contributors });
+    projects.set(project, pr);
     r.months.forEach(([o], i) => (months[i] += o));
   }
+  const repos: RepoSummary[] = [...projects.entries()].map(([repo, p]) => ({
+    repo, label: REPO_LABELS[repo] ?? repo, opened: p.opened, merged: p.merged, contributors: p.logins.size,
+  }));
   const ranked = Object.values(people).sort((a, b) => b.merged - a.merged || b.opened - a.opened || a.login.localeCompare(b.login));
   repos.sort((a, b) => b.opened - a.opened);
   return { ranked, repos, months };
